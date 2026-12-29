@@ -1,0 +1,8 @@
+<nav search_view="search" color="#06B6D4">
+  <view name="overview" default="true" />
+  <view name="forecast" />
+  <view name="partitions" />
+  <view name="coverage" />
+  <view name="guide" />
+  <view name="search" />
+</nav>

@@ -1,0 +1,653 @@
+<dashboard version="2" theme="dark">
+  <label>Coverage</label>
+  <description>VMs without guest data and why (VMware Tools, power state, permissions).</description>
+  <definition><![CDATA[
+{
+  "title": "Coverage",
+  "description": "VMs without guest data and why (VMware Tools, power state, permissions).",
+  "dataSources": {
+    "ds_21": {
+      "type": "ds.search",
+      "options": {
+        "query": "| `vgd_raw` record=vm earliest=-4h | dedup vcenter vm_id | stats count by status",
+        "queryParameters": {
+          "earliest": "$tr.earliest$",
+          "latest": "$tr.latest$"
+        }
+      },
+      "name": "ds_21"
+    },
+    "ds_23": {
+      "type": "ds.search",
+      "options": {
+        "query": "| `vgd_raw` record=vm earliest=-4h | dedup vcenter vm_id | where status!=\"ok\" | stats count by esx_host | sort - count | head 15",
+        "queryParameters": {
+          "earliest": "$tr.earliest$",
+          "latest": "$tr.latest$"
+        }
+      },
+      "name": "ds_23"
+    },
+    "ds_25": {
+      "type": "ds.search",
+      "options": {
+        "query": "| `vgd_raw` record=vm earliest=-4h | dedup vcenter vm_id | where status!=\"ok\" | eval fix=case(status=\"no_guest_data\",\"Start or install VMware Tools in the guest\", status=\"powered_off\",\"Powered off\", status=\"forbidden\",\"Grant the vCenter user the Read-only role on this VM\", true(),\"\") | table vcenter cluster esx_host vm_name power_state status fix",
+        "queryParameters": {
+          "earliest": "$tr.earliest$",
+          "latest": "$tr.latest$"
+        }
+      },
+      "name": "ds_25"
+    }
+  },
+  "visualizations": {
+    "viz_2": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#171A20",
+        "fillOpacity": 1,
+        "strokeColor": "#2A2F38",
+        "rx": 8
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/vmware_guest_disk_capacity_for_splunk/overview",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_3": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/vmware_guest_disk_capacity_for_splunk/icons/home.svg"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/vmware_guest_disk_capacity_for_splunk/overview",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_4": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "[**Overview**](/app/vmware_guest_disk_capacity_for_splunk/overview)",
+        "fontColor": "#C9CED6",
+        "fontSize": "small"
+      }
+    },
+    "viz_5": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#171A20",
+        "fillOpacity": 1,
+        "strokeColor": "#2A2F38",
+        "rx": 8
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/vmware_guest_disk_capacity_for_splunk/forecast",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_6": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/vmware_guest_disk_capacity_for_splunk/icons/clock.svg"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/vmware_guest_disk_capacity_for_splunk/forecast",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_7": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "[**Forecast**](/app/vmware_guest_disk_capacity_for_splunk/forecast)",
+        "fontColor": "#C9CED6",
+        "fontSize": "small"
+      }
+    },
+    "viz_8": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#171A20",
+        "fillOpacity": 1,
+        "strokeColor": "#2A2F38",
+        "rx": 8
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/vmware_guest_disk_capacity_for_splunk/partitions",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_9": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/vmware_guest_disk_capacity_for_splunk/icons/db.svg"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/vmware_guest_disk_capacity_for_splunk/partitions",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_10": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "[**Partitions**](/app/vmware_guest_disk_capacity_for_splunk/partitions)",
+        "fontColor": "#C9CED6",
+        "fontSize": "small"
+      }
+    },
+    "viz_11": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#06B6D4",
+        "fillOpacity": 0.9,
+        "strokeColor": "#06B6D4",
+        "rx": 8
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/vmware_guest_disk_capacity_for_splunk/coverage",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_12": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/vmware_guest_disk_capacity_for_splunk/icons/eye_on.svg"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/vmware_guest_disk_capacity_for_splunk/coverage",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_13": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "[**Coverage**](/app/vmware_guest_disk_capacity_for_splunk/coverage)",
+        "fontColor": "#FFFFFF",
+        "fontSize": "small"
+      }
+    },
+    "viz_14": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#171A20",
+        "fillOpacity": 1,
+        "strokeColor": "#2A2F38",
+        "rx": 8
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/vmware_guest_disk_capacity_for_splunk/guide",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_15": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/vmware_guest_disk_capacity_for_splunk/icons/book.svg"
+      },
+      "eventHandlers": [
+        {
+          "type": "drilldown.customUrl",
+          "options": {
+            "url": "/app/vmware_guest_disk_capacity_for_splunk/guide",
+            "newTab": false
+          }
+        }
+      ]
+    },
+    "viz_16": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "[**Guide**](/app/vmware_guest_disk_capacity_for_splunk/guide)",
+        "fontColor": "#C9CED6",
+        "fontSize": "small"
+      }
+    },
+    "viz_17": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#171A20",
+        "strokeColor": "#06B6D4",
+        "strokeOpacity": 0.6,
+        "rx": 10
+      }
+    },
+    "viz_18": {
+      "type": "splunk.image",
+      "options": {
+        "src": "/static/app/vmware_guest_disk_capacity_for_splunk/icons/app.png",
+        "preserveAspectRatio": true
+      }
+    },
+    "viz_19": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "## Coverage\nVMs without guest data and why (VMware Tools, power state, permissions).",
+        "fontColor": "#E6E9EE",
+        "fontSize": "large"
+      }
+    },
+    "viz_20": {
+      "type": "splunk.pie",
+      "title": "VMs by status",
+      "options": {
+        "backgroundColor": "#171A20",
+        "showDonutHole": true,
+        "seriesColors": [
+          "#06B6D4",
+          "#7AA2FF",
+          "#2DD4BF",
+          "#F59E0B",
+          "#F472B6",
+          "#A3E635",
+          "#FB923C",
+          "#A78BFA",
+          "#22D3EE"
+        ]
+      },
+      "dataSources": {
+        "primary": "ds_21"
+      }
+    },
+    "viz_22": {
+      "type": "splunk.bar",
+      "title": "VMs without guest data by host",
+      "options": {
+        "backgroundColor": "#171A20",
+        "seriesColors": [
+          "#06B6D4",
+          "#7AA2FF",
+          "#2DD4BF",
+          "#F59E0B",
+          "#F472B6",
+          "#A3E635",
+          "#FB923C",
+          "#A78BFA",
+          "#22D3EE"
+        ],
+        "legendDisplay": "bottom"
+      },
+      "dataSources": {
+        "primary": "ds_23"
+      }
+    },
+    "viz_24": {
+      "type": "splunk.table",
+      "title": "VMs without guest data",
+      "options": {
+        "backgroundColor": "#171A20",
+        "count": 12,
+        "tableFormat": {
+          "rowBackgroundColors": "> table | seriesByIndex(0) | pick(tableAltRowBackgroundColorsByBackgroundColor)",
+          "headerBackgroundColor": "> backgroundColor | setColorChannel(tableHeaderBackgroundColorConfig)"
+        },
+        "columnFormat": {
+          "severity": {
+            "rowBackgroundColors": "> table | seriesByName(\"severity\") | matchValue(sevMap)"
+          },
+          "urgency": {
+            "rowBackgroundColors": "> table | seriesByName(\"urgency\") | matchValue(sevMap)"
+          },
+          "status": {
+            "rowBackgroundColors": "> table | seriesByName(\"status\") | matchValue(sevMap)"
+          },
+          "result": {
+            "rowBackgroundColors": "> table | seriesByName(\"result\") | matchValue(sevMap)"
+          }
+        }
+      },
+      "dataSources": {
+        "primary": "ds_25"
+      },
+      "context": {
+        "sevMap": [
+          {
+            "match": "critical",
+            "value": "#DC4E41"
+          },
+          {
+            "match": "high",
+            "value": "#F1813F"
+          },
+          {
+            "match": "medium",
+            "value": "#F8BE34"
+          },
+          {
+            "match": "low",
+            "value": "#53A051"
+          },
+          {
+            "match": "info",
+            "value": "#006D9C"
+          },
+          {
+            "match": "informational",
+            "value": "#006D9C"
+          },
+          {
+            "match": "ok",
+            "value": "#53A051"
+          },
+          {
+            "match": "violation",
+            "value": "#DC4E41"
+          },
+          {
+            "match": "dry run",
+            "value": "#006D9C"
+          },
+          {
+            "match": "applied",
+            "value": "#53A051"
+          },
+          {
+            "match": "error",
+            "value": "#DC4E41"
+          }
+        ]
+      }
+    }
+  },
+  "inputs": {
+    "input_1": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "tr",
+        "defaultValue": "-24h@h,now"
+      }
+    }
+  },
+  "defaults": {
+    "dataSources": {
+      "ds.search": {
+        "options": {
+          "queryParameters": {}
+        }
+      }
+    },
+    "tokens": {
+      "default": {
+        "node": {
+          "value": "*"
+        }
+      }
+    }
+  },
+  "layout": {
+    "type": "absolute",
+    "globalInputs": [
+      "input_1"
+    ],
+    "structure": [
+      {
+        "item": "viz_2",
+        "type": "block",
+        "position": {
+          "x": 10,
+          "y": 0,
+          "w": 200,
+          "h": 44
+        }
+      },
+      {
+        "item": "viz_3",
+        "type": "block",
+        "position": {
+          "x": 22,
+          "y": 10,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "item": "viz_4",
+        "type": "block",
+        "position": {
+          "x": 52,
+          "y": 9,
+          "w": 152,
+          "h": 30
+        }
+      },
+      {
+        "item": "viz_5",
+        "type": "block",
+        "position": {
+          "x": 218,
+          "y": 0,
+          "w": 200,
+          "h": 44
+        }
+      },
+      {
+        "item": "viz_6",
+        "type": "block",
+        "position": {
+          "x": 230,
+          "y": 10,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "item": "viz_7",
+        "type": "block",
+        "position": {
+          "x": 260,
+          "y": 9,
+          "w": 152,
+          "h": 30
+        }
+      },
+      {
+        "item": "viz_8",
+        "type": "block",
+        "position": {
+          "x": 426,
+          "y": 0,
+          "w": 200,
+          "h": 44
+        }
+      },
+      {
+        "item": "viz_9",
+        "type": "block",
+        "position": {
+          "x": 438,
+          "y": 10,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "item": "viz_10",
+        "type": "block",
+        "position": {
+          "x": 468,
+          "y": 9,
+          "w": 152,
+          "h": 30
+        }
+      },
+      {
+        "item": "viz_11",
+        "type": "block",
+        "position": {
+          "x": 634,
+          "y": 0,
+          "w": 200,
+          "h": 44
+        }
+      },
+      {
+        "item": "viz_12",
+        "type": "block",
+        "position": {
+          "x": 646,
+          "y": 10,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "item": "viz_13",
+        "type": "block",
+        "position": {
+          "x": 676,
+          "y": 9,
+          "w": 152,
+          "h": 30
+        }
+      },
+      {
+        "item": "viz_14",
+        "type": "block",
+        "position": {
+          "x": 842,
+          "y": 0,
+          "w": 200,
+          "h": 44
+        }
+      },
+      {
+        "item": "viz_15",
+        "type": "block",
+        "position": {
+          "x": 854,
+          "y": 10,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "item": "viz_16",
+        "type": "block",
+        "position": {
+          "x": 884,
+          "y": 9,
+          "w": 152,
+          "h": 30
+        }
+      },
+      {
+        "item": "viz_17",
+        "type": "block",
+        "position": {
+          "x": 10,
+          "y": 56,
+          "w": 1420,
+          "h": 104
+        }
+      },
+      {
+        "item": "viz_18",
+        "type": "block",
+        "position": {
+          "x": 26,
+          "y": 72,
+          "w": 72,
+          "h": 72
+        }
+      },
+      {
+        "item": "viz_19",
+        "type": "block",
+        "position": {
+          "x": 112,
+          "y": 68,
+          "w": 980,
+          "h": 84
+        }
+      },
+      {
+        "item": "viz_20",
+        "type": "block",
+        "position": {
+          "x": 10,
+          "y": 174,
+          "w": 465,
+          "h": 320
+        }
+      },
+      {
+        "item": "viz_22",
+        "type": "block",
+        "position": {
+          "x": 487,
+          "y": 174,
+          "w": 942,
+          "h": 320
+        }
+      },
+      {
+        "item": "viz_24",
+        "type": "block",
+        "position": {
+          "x": 10,
+          "y": 508,
+          "w": 1420,
+          "h": 440
+        }
+      }
+    ],
+    "options": {
+      "width": 1440,
+      "height": 982,
+      "display": "auto-scale",
+      "backgroundColor": "#0E1014",
+      "backgroundImage": {
+        "src": "/static/app/vmware_guest_disk_capacity_for_splunk/bg.svg",
+        "sizeType": "cover"
+      },
+      "submitButton": false
+    }
+  }
+}
+]]></definition>
+  <meta type="hiddenElements"><![CDATA[{"hideEdit": false, "hideOpenInSearch": false, "hideExport": false}]]></meta>
+</dashboard>
